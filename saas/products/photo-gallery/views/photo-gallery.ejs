@@ -1,0 +1,43 @@
+<%- include('partials/header', { title }) %>
+<div class="page-header">
+  <h1>📸 Gallery Drop</h1>
+  <button class="btn btn-primary" onclick="document.getElementById('createModal').style.display='block'">+ New Gallery</button>
+</div>
+<p style="color:#666;margin-bottom:20px;">Deliver photo galleries to clients. No monthly fee. Upload, share, done.</p>
+
+<% if (galleries.length === 0) { %>
+  <div class="card" style="text-align:center;padding:40px;">
+    <p style="color:#999;font-size:1.1rem;">No galleries yet. Create your first one.</p>
+  </div>
+<% } else { %>
+  <table>
+    <thead><tr><th>Title</th><th>Client</th><th>Share Code</th><th>Created</th><th>Actions</th></tr></thead>
+    <tbody>
+      <% galleries.forEach(g => { %>
+        <tr>
+          <td><strong><%= g.title %></strong></td>
+          <td><%= g.client_name || '-' %></td>
+          <td><code><%= g.share_code %></code></td>
+          <td><%= new Date(g.created_at).toLocaleDateString() %></td>
+          <td>
+            <a href="/photo-gallery/gallery/<%= g.share_code %>" class="btn btn-primary btn-sm">Manage</a>
+            <a href="/photo-gallery/client/<%= g.share_code %>" class="btn btn-success btn-sm">Client View</a>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+
+<div id="createModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;">
+  <div style="background:white;max-width:400px;margin:80px auto;padding:28px;border-radius:12px;">
+    <h2 style="margin-bottom:16px;">Create Gallery</h2>
+    <form method="POST" action="/photo-gallery/create">
+      <div class="form-group"><label>Title</label><input name="title" required placeholder="e.g. Smith Wedding"></div>
+      <div class="form-group"><label>Client Name</label><input name="client_name" placeholder="e.g. John & Sarah Smith"></div>
+      <button class="btn btn-primary" type="submit">Create</button>
+      <button class="btn" style="background:#eee;" type="button" onclick="document.getElementById('createModal').style.display='none'">Cancel</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/footer') %>

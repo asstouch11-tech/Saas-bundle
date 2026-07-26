@@ -1,0 +1,40 @@
+<%- include('partials/header', { title }) %>
+<div class="page-header">
+  <h1>⚠️ Allergy Alert</h1>
+  <button class="btn btn-primary" onclick="document.getElementById('createModal').style.display='block'">+ Create List</button>
+</div>
+<p style="color:#666;margin-bottom:20px;">Shared allergy lists that ping everyone when something changes. No overkill, no missed updates.</p>
+
+<% if (lists.length === 0) { %>
+  <div class="card" style="text-align:center;padding:40px;">
+    <p style="color:#999;font-size:1.1rem;">No lists yet. Create one to get started.</p>
+  </div>
+<% } else { %>
+  <table>
+    <thead><tr><th>List Name</th><th>Entries</th><th>Share Code</th><th>Created</th><th>Actions</th></tr></thead>
+    <tbody>
+      <% lists.forEach(l => { %>
+        <tr>
+          <td><strong><%= l.list_name %></strong></td>
+          <td><%= l.entry_count %></td>
+          <td><code><%= l.share_code %></code></td>
+          <td><%= new Date(l.created_at).toLocaleDateString() %></td>
+          <td><a href="/allergy-list/list/<%= l.share_code %>" class="btn btn-primary btn-sm">View</a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+
+<!-- Create Modal -->
+<div id="createModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;">
+  <div style="background:white;max-width:400px;margin:80px auto;padding:28px;border-radius:12px;">
+    <h2 style="margin-bottom:16px;">Create Allergy List</h2>
+    <form method="POST" action="/allergy-list/create">
+      <div class="form-group"><label>List Name</label><input name="list_name" required placeholder="e.g. Smith Family Allergies"></div>
+      <button class="btn btn-primary" type="submit">Create</button>
+      <button class="btn" style="background:#eee;" type="button" onclick="document.getElementById('createModal').style.display='none'">Cancel</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/footer') %>

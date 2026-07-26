@@ -1,0 +1,85 @@
+<%- include('partials/header', { title }) %>
+<div class="page-header">
+  <h1>⚠️ <%= list.list_name %></h1>
+  <span>
+    <button class="btn btn-primary btn-sm" onclick="document.getElementById('addEntryModal').style.display='block'">+ Add Entry</button>
+    <button class="btn btn-success btn-sm" onclick="document.getElementById('subscribeModal').style.display='block'">Subscribe</button>
+  </span>
+</div>
+
+<div class="share-box">
+  <strong>Share this link with caregivers:</strong>
+  <code><%= req.protocol %>://<%= req.get('host') %>/allergy-list/list/<%= list.share_code %></code>
+</div>
+
+<!-- Entries -->
+<% if (entries.length === 0) { %>
+  <div class="card" style="text-align:center;padding:30px;"><p style="color:#999;">No allergy entries yet.</p></div>
+<% } else { %>
+  <table>
+    <thead><tr><th>Child</th><th>Allergy</th><th>Severity</th><th>Notes</th><th>Actions</th></tr></thead>
+    <tbody>
+      <% entries.forEach(e => { %>
+        <tr>
+          <td><strong><%= e.child_name %></strong></td>
+          <td><%= e.allergy %></td>
+          <td><span class="badge badge-<%= e.severity === 'high' ? 'ghosted' : e.severity === 'medium' ? 'pending' : 'contacted' %>"><%= e.severity %></span></td>
+          <td><%= e.notes || '-' %></td>
+          <td>
+            <form method="POST" action="/allergy-list/list/<%= list.share_code %>/delete-entry/<%= e.id %>" style="display:inline">
+              <button class="btn btn-danger btn-sm" onclick="return confirm('Delete?')">Delete</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+
+<!-- Subscribers -->
+<% if (subscribers.length > 0) { %>
+  <div class="card" style="margin-top:20px;">
+    <h3>Subscribers (<%= subscribers.length %>)</h3>
+    <ul style="margin-top:8px;">
+      <% subscribers.forEach(s => { %>
+        <li><%= s.phone || s.email || 'Unknown' %></li>
+      <% }) %>
+    </ul>
+  </div>
+<% } %>
+
+<!-- Add Entry Modal -->
+<div id="addEntryModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;">
+  <div style="background:white;max-width:500px;margin:80px auto;padding:28px;border-radius:12px;">
+    <h2 style="margin-bottom:16px;">Add Allergy Entry</h2>
+    <form method="POST" action="/allergy-list/list/<%= list.share_code %>/add-entry">
+      <div class="form-group"><label>Child Name</label><input name="child_name" required></div>
+      <div class="form-group"><label>Allergy</label><input name="allergy" required></div>
+      <div class="form-group"><label>Severity</label>
+        <select name="severity">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Notes</label><textarea name="notes" placeholder="Symptoms, reactions, EpiPen instructions..."></textarea></div>
+      <button class="btn btn-primary" type="submit">Add</button>
+      <button class="btn" style="background:#eee;" type="button" onclick="document.getElementById('addEntryModal').style.display='none'">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<!-- Subscribe Modal -->
+<div id="subscribeModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;">
+  <div style="background:white;max-width:400px;margin:80px auto;padding:28px;border-radius:12px;">
+    <h2 style="margin-bottom:16px;">Get Notified of Changes</h2>
+    <p style="margin-bottom:12px;color:#666;">Receive a text or email when this list is updated.</p>
+    <form method="POST" action="/allergy-list/list/<%= list.share_code %>/subscribe">
+      <div class="form-group"><label>Phone (optional)</label><input name="phone" type="tel" placeholder="+1 555-123-4567"></div>
+      <div class="form-group"><label>Email (optional)</label><input name="email" type="email" placeholder="you@example.com"></div>
+      <button class="btn btn-success" type="submit">Subscribe</button>
+      <button class="btn" style="background:#eee;" type="button" onclick="document.getElementById('subscribeModal').style.display='none'">Cancel</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/footer') %>

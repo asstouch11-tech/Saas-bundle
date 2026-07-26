@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freelance Contract Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; color: #333; }
+.container { max-width: 1200px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+h1 { text-align: center; padding: 20px 0 10px; font-size: 1.8rem; color: #1a1a2e; grid-column: 1 / -1; }
+.subtitle { text-align: center; color: #666; margin-bottom: 20px; grid-column: 1 / -1; }
+
+.form-section { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.form-section h2 { font-size: 1.1rem; margin-bottom: 16px; color: #2ec4b6; padding-bottom: 8px; border-bottom: 2px solid #eff; }
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-weight: 600; font-size: 0.85rem; color: #555; margin-bottom: 3px; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem; }
+.form-group textarea { min-height: 60px; resize: vertical; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.three-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.btn-generate { width: 100%; padding: 14px; background: #2ec4b6; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; margin-top: 16px; font-weight: 600; }
+.btn-generate:hover { background: #25a99d; }
+.btn-download { width: 100%; padding: 14px; background: #4361ee; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; margin-top: 8px; font-weight: 600; }
+.btn-download:hover { background: #3a56d4; }
+
+.preview-section { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; position: sticky; top: 20px; height: fit-content; }
+.preview-header { background: #1a1a2e; color: white; padding: 16px 24px; }
+.preview-header h3 { font-size: 1rem; }
+#contractPreview { padding: 32px; font-size: 10px; line-height: 1.5; }
+.cp-title { font-size: 20px; font-weight: 700; color: #2ec4b6; text-align: center; margin-bottom: 8px; }
+.cp-subtitle { font-size: 12px; color: #666; text-align: center; margin-bottom: 16px; }
+.cp-section { margin-bottom: 10px; }
+.cp-section h4 { font-size: 11px; color: #2ec4b6; border-bottom: 1px solid #d4f5f0; padding-bottom: 2px; margin-bottom: 4px; }
+.cp-line { margin-bottom: 2px; }
+.cp-sign { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 10px; }
+.cp-sign div { width: 45%; }
+.cp-sign-line { border-top: 1px solid #333; padding-top: 4px; font-size: 9px; color: #666; }
+</style>
+</head>
+<body>
+<h1>📋 Freelance Contract Generator</h1>
+<p class="subtitle">Create legally-sound freelance contracts in minutes. Download as PDF.</p>
+<div class="container">
+  <div class="form-section">
+    <h2>Parties</h2>
+    <div class="row">
+      <div class="form-group"><label>Your Name (Freelancer)</label><input id="freelancerName" value="Alex Johnson"></div>
+      <div class="form-group"><label>Your Company (optional)</label><input id="freelancerCompany" value="Alex Johnson Design"></div>
+    </div>
+    <div class="form-group"><label>Your Address</label><textarea id="freelancerAddr">123 Main St, San Francisco, CA 94102</textarea></div>
+    <div class="row">
+      <div class="form-group"><label>Client Name</label><input id="clientName" value="Sarah Williams"></div>
+      <div class="form-group"><label>Client Company</label><input id="clientCompany" value="Acme Corp."></div>
+    </div>
+    <div class="form-group"><label>Client Address</label><textarea id="clientAddr">456 Market St, San Francisco, CA 94105</textarea></div>
+
+    <h2 style="margin-top:20px;">Project Details</h2>
+    <div class="form-group"><label>Project Name</label><input id="projectName" value="Website Redesign"></div>
+    <div class="form-group"><label>Project Description</label><textarea id="projectDesc">Full redesign of company website including homepage, 5 inner pages, and blog template. Responsive design, SEO optimization, and CMS integration included.</textarea></div>
+    <div class="row">
+      <div class="form-group"><label>Start Date</label><input id="startDate" type="date"></div>
+      <div class="form-group"><label>End Date</label><input id="endDate" type="date"></div>
+    </div>
+
+    <h2 style="margin-top:20px;">Payment Terms</h2>
+    <div class="form-group"><label>Total Project Fee ($)</label><input id="totalFee" type="number" value="5000"></div>
+    <div class="row">
+      <div class="form-group"><label>Deposit / Upfront (%)</label><input id="deposit" type="number" value="50"></div>
+      <div class="form-group"><label>Payment Due (days after invoice)</label><input id="paymentDue" type="number" value="15"></div>
+    </div>
+    <div class="form-group"><label>Payment Method</label>
+      <select id="paymentMethod">
+        <option>Bank Transfer</option>
+        <option>PayPal</option>
+        <option>Venmo</option>
+        <option>Stripe</option>
+        <option>Cryptocurrency</option>
+      </select>
+    </div>
+
+    <h2 style="margin-top:20px;">Scope & Rights</h2>
+    <div class="three-row">
+      <div class="form-group"><label>Revisions Included</label><input id="revisions" type="number" value="2"></div>
+      <div class="form-group"><label>Hourly Rate (if applicable)</label><input id="hourlyRate" type="number" value="75"></div>
+      <div class="form-group"><label>Late Fee ($/day)</label><input id="lateFee" type="number" value="50"></div>
+    </div>
+
+    <button class="btn-generate" onclick="generateContract()">🔄 Preview Contract</button>
+    <button class="btn-download" onclick="downloadPDF()">⬇ Download PDF Contract</button>
+  </div>
+
+  <div class="preview-section">
+    <div class="preview-header"><h3>Contract Preview</h3></div>
+    <div id="contractPreview"></div>
+  </div>
+</div>
+
+<script>
+document.getElementById('startDate').valueAsDate = new Date();
+const end = new Date(); end.setMonth(end.getMonth() + 2);
+document.getElementById('endDate').valueAsDate = end;
+
+function formatDate(d) {
+  if (!d) return '';
+  const date = new Date(d);
+  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+function generateContract() {
+  const fName = document.getElementById('freelancerName').value;
+  const fCompany = document.getElementById('freelancerCompany').value;
+  const fAddr = document.getElementById('freelancerAddr').value;
+  const cName = document.getElementById('clientName').value;
+  const cCompany = document.getElementById('clientCompany').value;
+  const cAddr = document.getElementById('clientAddr').value;
+  const proj = document.getElementById('projectName').value;
+  const desc = document.getElementById('projectDesc').value;
+  const start = formatDate(document.getElementById('startDate').value);
+  const end = formatDate(document.getElementById('endDate').value);
+  const fee = parseFloat(document.getElementById('totalFee').value) || 0;
+  const deposit = parseFloat(document.getElementById('deposit').value) || 0;
+  const due = document.getElementById('paymentDue').value;
+  const method = document.getElementById('paymentMethod').value;
+  const rev = document.getElementById('revisions').value;
+  const hourly = document.getElementById('hourlyRate').value;
+  const lateFee = document.getElementById('lateFee').value;
+  const depositAmt = fee * (deposit / 100);
+  const balAmt = fee - depositAmt;
+
+  const pre = document.getElementById('contractPreview');
+  let html = `<div class="cp-title">FREELANCE SERVICE AGREEMENT</div>`;
+  html += `<div class="cp-subtitle">This Agreement is made on ${formatDate(new Date().toISOString().slice(0,10))}</div>`;
+
+  html += `<div class="cp-section"><h4>1. Parties</h4>`;
+  html += `<div class="cp-line"><strong>Freelancer:</strong> ${fName}${fCompany ? ` (${fCompany})` : ''}</div>`;
+  html += `<div class="cp-line">Address: ${fAddr.replace(/\n/g, ', ')}</div>`;
+  html += `<div class="cp-line"><strong>Client:</strong> ${cName}${cCompany ? ` (${cCompany})` : ''}</div>`;
+  html += `<div class="cp-line">Address: ${cAddr.replace(/\n/g, ', ')}</div></div>`;
+
+  html += `<div class="cp-section"><h4>2. Project Scope</h4>`;
+  html += `<div class="cp-line"><strong>Project:</strong> ${proj}</div>`;
+  html += `<div class="cp-line"><strong>Description:</strong> ${desc}</div>`;
+  html += `<div class="cp-line"><strong>Timeline:</strong> ${start} — ${end}</div></div>`;
+
+  html += `<div class="cp-section"><h4>3. Payment Terms</h4>`;
+  html += `<div class="cp-line"><strong>Total Fee:</strong> $${fee.toFixed(2)}</div>`;
+  html += `<div class="cp-line"><strong>Deposit (${deposit}%):</strong> $${depositAmt.toFixed(2)} — due upon signing</div>`;
+  html += `<div class="cp-line"><strong>Balance:</strong> $${balAmt.toFixed(2)} — due upon completion</div>`;
+  html += `<div class="cp-line"><strong>Payment Method:</strong> ${method}</div>`;
+  html += `<div class="cp-line"><strong>Payment Due:</strong> ${due} days after invoice date</div>`;
+  html += `<div class="cp-line"><strong>Late Fee:</strong> $${lateFee}/day after due date</div></div>`;
+
+  html += `<div class="cp-section"><h4>4. Revisions & Changes</h4>`;
+  html += `<div class="cp-line">The project includes <strong>${rev} rounds</strong> of revisions. Additional revisions will be billed at $${hourly}/hour.</div></div>`;
+
+  html += `<div class="cp-section"><h4>5. Intellectual Property</h4>`;
+  html += `<div class="cp-line">Upon full payment, the Freelancer transfers all rights of the final deliverables to the Client. The Freelancer retains the right to display the work in their portfolio.</div></div>`;
+
+  html += `<div class="cp-section"><h4>6. Termination</h4>`;
+  html += `<div class="cp-line">Either party may terminate this agreement with 7 days written notice. Client shall pay for all work completed up to the termination date.</div></div>`;
+
+  html += `<div class="cp-section"><h4>7. Limitation of Liability</h4>`;
+  html += `<div class="cp-line">The Freelancer's liability is limited to the total project fee. The Freelancer is not liable for any indirect or consequential damages.</div></div>`;
+
+  html += `<div class="cp-sign">
+    <div><strong>${fName}</strong><br><div class="cp-sign-line">Signature & Date — Freelancer</div></div>
+    <div><strong>${cName}</strong><br><div class="cp-sign-line">Signature & Date — Client</div></div>
+  </div>`;
+
+  pre.innerHTML = html;
+}
+
+function downloadPDF() {
+  generateContract();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+  const m = 50, w = 495.28;
+  let y = m + 10;
+
+  const fName = document.getElementById('freelancerName').value;
+  const fCompany = document.getElementById('freelancerCompany').value;
+  const fAddr = document.getElementById('freelancerAddr').value;
+  const cName = document.getElementById('clientName').value;
+  const cCompany = document.getElementById('clientCompany').value;
+  const cAddr = document.getElementById('clientAddr').value;
+  const proj = document.getElementById('projectName').value;
+  const desc = document.getElementById('projectDesc').value;
+  const start = formatDate(document.getElementById('startDate').value);
+  const end = formatDate(document.getElementById('endDate').value);
+  const fee = parseFloat(document.getElementById('totalFee').value) || 0;
+  const deposit = parseFloat(document.getElementById('deposit').value) || 0;
+  const due = document.getElementById('paymentDue').value;
+  const method = document.getElementById('paymentMethod').value;
+  const rev = document.getElementById('revisions').value;
+  const hourly = document.getElementById('hourlyRate').value;
+  const lateFee = document.getElementById('lateFee').value;
+  const depositAmt = fee * (deposit / 100);
+  const balAmt = fee - depositAmt;
+
+  function addPageIfNeeded(h) { if (y + h > 740) { doc.addPage(); y = m + 10; } }
+  function write(text, size, opts = {}) {
+    addPageIfNeeded(14);
+    doc.setFontSize(size);
+    if (opts.bold) doc.setFont('Helvetica', 'bold'); else doc.setFont('Helvetica', 'normal');
+    if (opts.color) doc.setTextColor(...opts.color); else doc.setTextColor(30, 30, 30);
+    doc.text(text, m + (opts.right ? w : 0), y, opts.right ? { align: 'right' } : {});
+    y += opts.spacing || 16;
+  }
+  function section(num, title) {
+    addPageIfNeeded(20);
+    y += 4;
+    doc.setDrawColor('#2ec4b6'); doc.setLineWidth(0.8); doc.line(m, y, m + w, y); y += 8;
+    doc.setFontSize(12); doc.setTextColor('#2ec4b6'); doc.setFont('Helvetica', 'bold');
+    doc.text(`${num}. ${title}`, m, y); y += 16;
+  }
+
+  // Title
+  doc.setFontSize(20); doc.setTextColor('#2ec4b6'); doc.setFont('Helvetica', 'bold');
+  doc.text('FREELANCE SERVICE AGREEMENT', m + w / 2, y, { align: 'center' }); y += 14;
+  doc.setFontSize(10); doc.setTextColor(100,100,100); doc.setFont('Helvetica', 'normal');
+  doc.text(`This Agreement is made on ${formatDate(new Date().toISOString().slice(0,10))}`, m + w / 2, y, { align: 'center' }); y += 20;
+
+  // 1. Parties
+  section('1', 'Parties');
+  write(`Freelancer: ${fName}${fCompany ? ` (${fCompany})` : ''}`, 10, { spacing: 14 });
+  write(`Address: ${fAddr.replace(/\n/g, ', ')}`, 10, { spacing: 14 });
+  write(`Client: ${cName}${cCompany ? ` (${cCompany})` : ''}`, 10, { spacing: 14 });
+  write(`Address: ${cAddr.replace(/\n/g, ', ')}`, 10, { spacing: 14 });
+
+  // 2. Project Scope
+  section('2', 'Project Scope');
+  write(`Project: ${proj}`, 10, { spacing: 14 });
+  const descLines = doc.splitTextToSize(`Description: ${desc}`, w);
+  descLines.forEach(line => write(line, 10, { spacing: 14 }));
+  write(`Timeline: ${start} — ${end}`, 10, { spacing: 14 });
+
+  // 3. Payment
+  section('3', 'Payment Terms');
+  write(`Total Fee: $${fee.toFixed(2)}`, 10, { spacing: 14 });
+  write(`Deposit (${deposit}%): $${depositAmt.toFixed(2)} — due upon signing`, 10, { spacing: 14 });
+  write(`Balance: $${balAmt.toFixed(2)} — due upon completion`, 10, { spacing: 14 });
+  write(`Payment Method: ${method}`, 10, { spacing: 14 });
+  write(`Payment Due: ${due} days after invoice date`, 10, { spacing: 14 });
+  write(`Late Fee: $${lateFee}/day after due date`, 10, { spacing: 14 });
+
+  // 4. Revisions
+  section('4', 'Revisions & Changes');
+  write(`The project includes ${rev} rounds of revisions. Additional revisions will be billed at $${hourly}/hour.`, 10, { spacing: 14 });
+
+  // 5. IP
+  section('5', 'Intellectual Property');
+  write('Upon full payment, the Freelancer transfers all rights of the final deliverables to the Client. The Freelancer retains the right to display the work in their portfolio.', 10, { spacing: 14 });
+
+  // 6. Termination
+  section('6', 'Termination');
+  write('Either party may terminate this agreement with 7 days written notice. Client shall pay for all work completed up to the termination date.', 10, { spacing: 14 });
+
+  // 7. Liability
+  section('7', 'Limitation of Liability');
+  write("The Freelancer's liability is limited to the total project fee. The Freelancer is not liable for any indirect or consequential damages.", 10, { spacing: 14 });
+
+  // Signatures
+  addPageIfNeeded(60);
+  y += 10;
+  const sigX = m + w / 4;
+  const sigX2 = m + w * 3 / 4;
+  doc.setFontSize(10); doc.setFont('Helvetica', 'bold');
+  doc.text(fName, sigX, y, { align: 'center' });
+  doc.text(cName, sigX2, y, { align: 'center' });
+  y += 14;
+  doc.setFontSize(9); doc.setFont('Helvetica', 'normal');
+  doc.setTextColor(120,120,120);
+  doc.text('_________________________', sigX, y, { align: 'center' });
+  doc.text('_________________________', sigX2, y, { align: 'center' });
+  y += 12;
+  doc.text('Signature & Date — Freelancer', sigX, y, { align: 'center' });
+  doc.text('Signature & Date — Client', sigX2, y, { align: 'center' });
+
+  doc.save(`Contract_${proj.replace(/\s+/g, '_')}.pdf`);
+}
+
+generateContract();
+</script>
+</body>
+</html>

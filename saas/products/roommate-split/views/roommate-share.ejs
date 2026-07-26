@@ -1,0 +1,35 @@
+<%- include('partials/header', { title }) %>
+<div class="page-header">
+  <h1>💰 Hi <%= roommate.name %>!</h1>
+</div>
+
+<div class="card">
+  <h2>Your Balance</h2>
+  <p style="font-size:1.8rem;font-weight:700;" class="<%= totalOwed >= 0 ? 'balance-positive' : 'balance-negative' %>">
+    You <%= totalOwed >= 0 ? 'owe' : 'are owed' %> $<%= Math.abs(totalOwed).toFixed(2) %>
+  </p>
+</div>
+
+<div class="card" style="margin-top:16px;">
+  <h2>Recent Expenses Involving You</h2>
+  <% if (expenses.length === 0) { %>
+    <p style="color:#999;">No expenses yet.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Description</th><th>Amount</th><th>Paid by</th><th>Date</th></tr></thead>
+      <tbody>
+        <% expenses.forEach(e => { %>
+          <tr>
+            <td><%= e.description %></td>
+            <td>$<%= e.amount.toFixed(2) %></td>
+            <td><%= e.paid_by_name %></td>
+            <td><%= new Date(e.created_at).toLocaleDateString() %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<p style="margin-top:16px;color:#999;">Pay your roommates directly via Venmo, CashApp, or PayPal.</p>
+<%- include('partials/footer') %>

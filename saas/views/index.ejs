@@ -1,0 +1,15 @@
+<%- include('partials/header', { title: '6 SaaS Products' }) %>
+<div class="hero">
+  <h1>Six Tools That Solve Real Problems</h1>
+  <p>No bloat. No monthly commitments you don't need. Just tools that work.</p>
+</div>
+<div class="product-grid">
+  <% products.forEach(p => { %>
+    <a href="/<%= p.slug %>" class="product-card">
+      <div class="product-icon"><%= p.icon %></div>
+      <h2><%= p.name %></h2>
+      <p><%= p.desc %></p>
+    </a>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>

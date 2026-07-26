@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Builder Pro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; color: #333; }
+.container { max-width: 1200px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; min-height: 100vh; }
+@media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+
+h1 { text-align: center; padding: 20px 0 10px; font-size: 1.8rem; color: #1a1a2e; grid-column: 1 / -1; }
+.subtitle { text-align: center; color: #666; margin-bottom: 20px; grid-column: 1 / -1; }
+
+.form-section { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.form-section h2 { font-size: 1.1rem; margin-bottom: 16px; color: #4361ee; padding-bottom: 8px; border-bottom: 2px solid #eef; }
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-weight: 600; font-size: 0.85rem; color: #555; margin-bottom: 3px; }
+.form-group input, .form-group textarea { width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem; }
+.form-group textarea { min-height: 60px; resize: vertical; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-generate { width: 100%; padding: 14px; background: #4361ee; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; margin-top: 16px; font-weight: 600; }
+.btn-generate:hover { background: #3a56d4; }
+.btn-download { width: 100%; padding: 14px; background: #2ec4b6; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; margin-top: 8px; font-weight: 600; }
+.btn-download:hover { background: #25a99d; }
+.btn-add { background: #eef; border: 1px dashed #4361ee; color: #4361ee; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; margin-top: 4px; }
+.btn-add:hover { background: #dde; }
+.entry-item { background: #f8f9ff; padding: 10px; border-radius: 6px; margin-bottom: 6px; position: relative; }
+.entry-item small { color: #999; font-size: 0.75rem; }
+.entry-item .remove { position: absolute; right: 8px; top: 8px; background: #e63946; color: white; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; cursor: pointer; }
+
+/* Preview */
+.preview-section { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 0; overflow: hidden; position: sticky; top: 20px; height: fit-content; }
+.preview-header { background: #1a1a2e; color: white; padding: 16px 24px; }
+.preview-header h3 { font-size: 1rem; }
+#resumePreview { padding: 32px; font-size: 11px; line-height: 1.5; }
+#resumePreview .rp-name { font-size: 22px; font-weight: 700; color: #1a1a2e; margin-bottom: 2px; }
+#resumePreview .rp-title { font-size: 13px; color: #4361ee; margin-bottom: 8px; }
+#resumePreview .rp-contact { font-size: 10px; color: #666; margin-bottom: 12px; }
+#resumePreview .rp-contact span { margin-right: 12px; }
+#resumePreview .rp-section { margin-bottom: 10px; }
+#resumePreview .rp-section h4 { font-size: 12px; color: #4361ee; border-bottom: 1px solid #eef; padding-bottom: 3px; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+#resumePreview .rp-item { margin-bottom: 5px; }
+#resumePreview .rp-item-title { font-weight: 600; }
+#resumePreview .rp-item-sub { font-size: 10px; color: #666; }
+#resumePreview .rp-item-desc { font-size: 10px; color: #444; margin-top: 2px; }
+</style>
+</head>
+<body>
+<h1>📄 Resume Builder Pro</h1>
+<p class="subtitle">Fill in your details and get a professional PDF resume in seconds</p>
+<div class="container">
+  <div class="form-section">
+    <h2>Personal Info</h2>
+    <div class="row">
+      <div class="form-group"><label>Full Name</label><input id="name" value="Alex Johnson"></div>
+      <div class="form-group"><label>Title</label><input id="title" value="Full Stack Developer"></div>
+    </div>
+    <div class="row">
+      <div class="form-group"><label>Email</label><input id="email" value="alex@example.com"></div>
+      <div class="form-group"><label>Phone</label><input id="phone" value="+1 (555) 123-4567"></div>
+    </div>
+    <div class="row">
+      <div class="form-group"><label>Location</label><input id="location" value="San Francisco, CA"></div>
+      <div class="form-group"><label>Website/LinkedIn</label><input id="website" value="linkedin.com/in/alex"></div>
+    </div>
+    <div class="form-group"><label>Professional Summary</label><textarea id="summary">Full-stack developer with 5+ years of experience building web applications. Proficient in React, Node.js, and cloud infrastructure.</textarea></div>
+
+    <h2 style="margin-top:20px;">Experience</h2>
+    <div id="experienceList"></div>
+    <button class="btn-add" onclick="addExperience()">+ Add Experience</button>
+
+    <h2 style="margin-top:20px;">Education</h2>
+    <div id="educationList"></div>
+    <button class="btn-add" onclick="addEducation()">+ Add Education</button>
+
+    <h2 style="margin-top:20px;">Skills</h2>
+    <div class="form-group"><label>Skills (comma-separated)</label><input id="skills" value="JavaScript, TypeScript, React, Node.js, Python, AWS, Docker, PostgreSQL"></div>
+
+    <div class="form-group" style="margin-top:16px;">
+      <label>Template Color</label>
+      <select id="templateColor" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
+        <option value="#4361ee">Blue (Professional)</option>
+        <option value="#e63946">Red (Bold)</option>
+        <option value="#2ec4b6">Teal (Modern)</option>
+        <option value="#ff6b35">Orange (Creative)</option>
+        <option value="#1a1a2e">Dark (Executive)</option>
+      </select>
+    </div>
+
+    <button class="btn-generate" onclick="generateResume()">🔄 Generate Preview</button>
+    <button class="btn-download" onclick="downloadPDF()">⬇ Download PDF Resume</button>
+  </div>
+
+  <div class="preview-section" id="previewSection">
+    <div class="preview-header"><h3>Preview</h3></div>
+    <div id="resumePreview"></div>
+  </div>
+</div>
+
+<script>
+const experienceData = [
+  { company: 'TechCorp Inc.', role: 'Senior Developer', period: '2021 - Present', desc: 'Built and maintained microservices handling 10M+ requests/day. Led team of 4 developers.' },
+  { company: 'StartupXYZ', role: 'Full Stack Developer', period: '2019 - 2021', desc: 'Developed React frontend and Node.js backend for SaaS platform. Increased test coverage to 90%.' }
+];
+const educationData = [
+  { school: 'University of California', degree: 'B.S. Computer Science', year: '2015 - 2019' }
+];
+
+function renderList(containerId, items, fields, type) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = items.map((item, i) => {
+    let html = '<div class="entry-item">';
+    fields.forEach(f => { html += `<small>${f.label}: ${item[f.key]}</small><br>`; });
+    html += `<button class="remove" onclick="removeItem(${i},'${type}')">x</button></div>`;
+    return html;
+  }).join('');
+}
+
+function addExperience() {
+  const company = prompt('Company name:');
+  if (!company) return;
+  const role = prompt('Role:');
+  const period = prompt('Period (e.g. 2021-2023):');
+  const desc = prompt('Description:');
+  experienceData.push({ company, role, period, desc });
+  renderList('experienceList', experienceData, [
+    {key:'company',label:'Company'},{key:'role',label:'Role'},{key:'period',label:'Period'}
+  ], 'experience');
+  generateResume();
+}
+
+function addEducation() {
+  const school = prompt('School:');
+  if (!school) return;
+  const degree = prompt('Degree:');
+  const year = prompt('Year:');
+  educationData.push({ school, degree, year });
+  renderList('educationList', educationData, [
+    {key:'school',label:'School'},{key:'degree',label:'Degree'},{key:'year',label:'Year'}
+  ], 'education');
+  generateResume();
+}
+
+function removeItem(index, type) {
+  if (type === 'experience') experienceData.splice(index, 1);
+  if (type === 'education') educationData.splice(index, 1);
+  if (type === 'experience') renderList('experienceList', experienceData, [
+    {key:'company',label:'Company'},{key:'role',label:'Role'},{key:'period',label:'Period'}
+  ], 'experience');
+  if (type === 'education') renderList('educationList', educationData, [
+    {key:'school',label:'School'},{key:'degree',label:'Degree'},{key:'year',label:'Year'}
+  ], 'education');
+  generateResume();
+}
+
+renderList('experienceList', experienceData, [
+  {key:'company',label:'Company'},{key:'role',label:'Role'},{key:'period',label:'Period'}
+], 'experience');
+renderList('educationList', educationData, [
+  {key:'school',label:'School'},{key:'degree',label:'Degree'},{key:'year',label:'Year'}
+], 'education');
+
+function generateResume() {
+  const name = document.getElementById('name').value || 'Your Name';
+  const title = document.getElementById('title').value || '';
+  const email = document.getElementById('email').value || '';
+  const phone = document.getElementById('phone').value || '';
+  const location = document.getElementById('location').value || '';
+  const website = document.getElementById('website').value || '';
+  const summary = document.getElementById('summary').value || '';
+  const skills = document.getElementById('skills').value || '';
+  const color = document.getElementById('templateColor').value;
+
+  const preview = document.getElementById('resumePreview');
+  let html = `<div class="rp-name" style="color:${color}">${name}</div>`;
+  html += `<div class="rp-title">${title}</div>`;
+  html += `<div class="rp-contact"><span>📧 ${email}</span><span>📞 ${phone}</span><span>📍 ${location}</span><span>🔗 ${website}</span></div>`;
+
+  if (summary) {
+    html += `<div class="rp-section"><h4 style="color:${color}">Summary</h4><p style="font-size:10px;color:#444;">${summary}</p></div>`;
+  }
+
+  html += `<div class="rp-section"><h4 style="color:${color}">Experience</h4>`;
+  experienceData.forEach(e => {
+    html += `<div class="rp-item"><div class="rp-item-title">${e.role} at ${e.company}</div><div class="rp-item-sub">${e.period}</div><div class="rp-item-desc">${e.desc}</div></div>`;
+  });
+  html += `</div>`;
+
+  html += `<div class="rp-section"><h4 style="color:${color}">Education</h4>`;
+  educationData.forEach(e => {
+    html += `<div class="rp-item"><div class="rp-item-title">${e.degree}</div><div class="rp-item-sub">${e.school} — ${e.year}</div></div>`;
+  });
+  html += `</div>`;
+
+  if (skills) {
+    html += `<div class="rp-section"><h4 style="color:${color}">Skills</h4><p style="font-size:10px;color:#444;">${skills}</p></div>`;
+  }
+
+  preview.innerHTML = html;
+}
+
+function downloadPDF() {
+  generateResume();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+  const pageWidth = 595.28;
+  const margin = 50;
+  const contentWidth = pageWidth - margin * 2;
+  let y = margin;
+
+  const name = document.getElementById('name').value || 'Your Name';
+  const title = document.getElementById('title').value || '';
+  const email = document.getElementById('email').value || '';
+  const phone = document.getElementById('phone').value || '';
+  const location = document.getElementById('location').value || '';
+  const website = document.getElementById('website').value || '';
+  const summary = document.getElementById('summary').value || '';
+  const skills = document.getElementById('skills').value || '';
+  const color = document.getElementById('templateColor').value || '#4361ee';
+
+  function addSection(color) {
+    doc.setDrawColor(color);
+    doc.setLineWidth(1);
+    doc.line(margin, y, pageWidth - margin, y);
+  }
+
+  function wrap(text, size, opts = {}) {
+    doc.setFontSize(size);
+    const lines = doc.splitTextToSize(text, contentWidth);
+    if (opts.bold) doc.setFont('Helvetica', 'bold');
+    else doc.setFont('Helvetica', 'normal');
+    if (opts.color) doc.setTextColor(...opts.color);
+    return lines;
+  }
+
+  // Name
+  doc.setFontSize(26);
+  doc.setTextColor(color);
+  doc.setFont('Helvetica', 'bold');
+  doc.text(name, margin, y);
+  y += 22;
+
+  // Title
+  if (title) {
+    doc.setFontSize(14);
+    doc.setTextColor(80, 80, 80);
+    doc.setFont('Helvetica', 'normal');
+    doc.text(title, margin, y);
+    y += 18;
+  }
+
+  // Contact
+  doc.setFontSize(9);
+  doc.setTextColor(100, 100, 100);
+  const contact = [email, phone, location, website].filter(Boolean).join('  |  ');
+  doc.text(contact, margin, y);
+  y += 14;
+
+  // Summary
+  if (summary) {
+    y += 4;
+    addSection(color);
+    y += 6;
+    doc.setFontSize(11);
+    doc.setTextColor(color);
+    doc.setFont('Helvetica', 'bold');
+    doc.text('Professional Summary', margin, y);
+    y += 14;
+    doc.setFontSize(9);
+    doc.setTextColor(60, 60, 60);
+    doc.setFont('Helvetica', 'normal');
+    const sumLines = doc.splitTextToSize(summary, contentWidth);
+    sumLines.forEach(line => { if (y > 720) { doc.addPage(); y = margin + 20; } doc.text(line, margin, y); y += 12; });
+  }
+
+  // Experience
+  y += 4;
+  addSection(color);
+  y += 6;
+  doc.setFontSize(11);
+  doc.setTextColor(color);
+  doc.setFont('Helvetica', 'bold');
+  doc.text('Experience', margin, y);
+  y += 16;
+
+  experienceData.forEach(e => {
+    if (y > 700) { doc.addPage(); y = margin + 20; }
+    doc.setFontSize(10);
+    doc.setTextColor(30, 30, 30);
+    doc.setFont('Helvetica', 'bold');
+    doc.text(`${e.role} — ${e.company}`, margin, y);
+    y += 12;
+    doc.setFontSize(9);
+    doc.setTextColor(120, 120, 120);
+    doc.setFont('Helvetica', 'italic');
+    doc.text(e.period, margin, y);
+    y += 12;
+    if (e.desc) {
+      doc.setFontSize(9);
+      doc.setTextColor(60, 60, 60);
+      doc.setFont('Helvetica', 'normal');
+      const descLines = doc.splitTextToSize(e.desc, contentWidth);
+      descLines.forEach(line => { if (y > 720) { doc.addPage(); y = margin + 20; } doc.text(line, margin, y); y += 11; });
+    }
+    y += 4;
+  });
+
+  // Education
+  if (y > 700) { doc.addPage(); y = margin + 20; }
+  y += 4;
+  addSection(color);
+  y += 6;
+  doc.setFontSize(11);
+  doc.setTextColor(color);
+  doc.setFont('Helvetica', 'bold');
+  doc.text('Education', margin, y);
+  y += 16;
+
+  educationData.forEach(e => {
+    if (y > 720) { doc.addPage(); y = margin + 20; }
+    doc.setFontSize(10);
+    doc.setTextColor(30, 30, 30);
+    doc.setFont('Helvetica', 'bold');
+    doc.text(e.degree, margin, y);
+    y += 12;
+    doc.setFontSize(9);
+    doc.setTextColor(120, 120, 120);
+    doc.setFont('Helvetica', 'italic');
+    doc.text(`${e.school} — ${e.year}`, margin, y);
+    y += 14;
+  });
+
+  // Skills
+  if (skills) {
+    if (y > 700) { doc.addPage(); y = margin + 20; }
+    y += 4;
+    addSection(color);
+    y += 6;
+    doc.setFontSize(11);
+    doc.setTextColor(color);
+    doc.setFont('Helvetica', 'bold');
+    doc.text('Skills', margin, y);
+    y += 14;
+    doc.setFontSize(9);
+    doc.setTextColor(60, 60, 60);
+    doc.setFont('Helvetica', 'normal');
+    const skillLines = doc.splitTextToSize(skills, contentWidth);
+    skillLines.forEach(line => { if (y > 720) { doc.addPage(); y = margin + 20; } doc.text(line, margin, y); y += 12; });
+  }
+
+  // Footer
+  if (y < 750) {
+    doc.setFontSize(8);
+    doc.setTextColor(180, 180, 180);
+    doc.text(`Generated with Resume Builder Pro — ${new Date().toLocaleDateString()}`, margin, 770);
+  }
+
+  doc.save('Professional_Resume.pdf');
+}
+
+generateResume();
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlowGuard</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0110 0v4"/>
+        </svg>
+        <h1>FlowGuard</h1>
+      </div>
+      <div class="status-badge" id="statusBadge">Active</div>
+    </header>
+
+    <div class="stats-bar">
+      <div class="stat">
+        <span class="stat-value" id="blockedCount">0</span>
+        <span class="stat-label">Sites</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-value" id="todayBlocked">0</span>
+        <span class="stat-label">Blocked Today</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-value" id="scheduleStatus">Off</span>
+        <span class="stat-label">Schedule</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="sites">Sites</button>
+      <button class="tab" data-tab="schedule">Schedule</button>
+    </div>
+
+    <div id="sitesView" class="view active">
+      <div class="add-site-row">
+        <input type="text" id="siteInput" class="site-input" placeholder="Add domain (e.g. reddit.com)">
+        <button id="addSiteBtn" class="add-btn">Add</button>
+      </div>
+      <div id="siteList" class="site-list">
+        <div class="empty-state">No sites blocked. Add a domain above.</div>
+      </div>
+    </div>
+
+    <div id="scheduleView" class="view">
+      <div class="schedule-section">
+        <label class="toggle-row">
+          <span>Enable schedule</span>
+          <label class="switch">
+            <input type="checkbox" id="scheduleToggle">
+            <span class="slider"></span>
+          </label>
+        </label>
+      </div>
+      <div class="schedule-section">
+        <label class="schedule-label">Blocking hours</label>
+        <div class="time-row">
+          <select id="startHour" class="time-select"></select>
+          <span class="time-sep">to</span>
+          <select id="endHour" class="time-select"></select>
+        </div>
+      </div>
+      <div class="schedule-section">
+        <label class="schedule-label">Active days</label>
+        <div class="days-row" id="daysRow">
+          <button class="day-btn" data-day="0">Sun</button>
+          <button class="day-btn active" data-day="1">Mon</button>
+          <button class="day-btn active" data-day="2">Tue</button>
+          <button class="day-btn active" data-day="3">Wed</button>
+          <button class="day-btn active" data-day="4">Thu</button>
+          <button class="day-btn active" data-day="5">Fri</button>
+          <button class="day-btn" data-day="6">Sat</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>FlowGuard v1.0.0</span>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<%- include('partials/header', { title }) %>
+<div class="page-header">
+  <h1>🐾 <%= client.name %></h1>
+  <button class="btn btn-primary" onclick="document.getElementById('addPetModal').style.display='block'">+ Add Pet</button>
+</div>
+
+<div class="card">
+  <h3>Client Info</h3>
+  <p><strong>Phone:</strong> <%= client.phone || '-' %></p>
+  <p><strong>Address:</strong> <%= client.address || '-' %></p>
+  <p><strong>Notes:</strong> <%= client.notes || '-' %></p>
+</div>
+
+<!-- Pets -->
+<h2 style="margin-top:24px;">Pets</h2>
+<% if (pets.length === 0) { %>
+  <div class="card"><p style="color:#999;">No pets registered.</p></div>
+<% } else { %>
+  <% pets.forEach(p => { %>
+    <div class="card" style="margin-top:12px;">
+      <h3><%= p.name %> (<%= p.species || '?' %>)</h3>
+      <p><strong>Breed:</strong> <%= p.breed || '-' %></p>
+      <p><strong>Feeding:</strong> <%= p.feeding_instructions || '-' %></p>
+      <p><strong>Medication:</strong> <%= p.medication || '-' %></p>
+      <p><strong>Vet:</strong> <%= p.vet_phone || '-' %></p>
+    </div>
+  <% }) %>
+<% } %>
+
+<!-- Visits -->
+<h2 style="margin-top:24px;">Visit History</h2>
+<% if (visits.length === 0) { %>
+  <div class="card"><p style="color:#999;">No visits yet.</p></div>
+<% } else { %>
+  <table>
+    <thead><tr><th>Date</th><th>Time</th><th>Duration</th><th>Notes</th><th>Status</th></tr></thead>
+    <tbody>
+      <% visits.forEach(v => { %>
+        <tr>
+          <td><%= new Date(v.date).toLocaleDateString() %></td>
+          <td><%= v.time_slot || '-' %></td>
+          <td><%= v.duration ? v.duration + ' min' : '-' %></td>
+          <td><%= v.notes || '-' %></td>
+          <td><%= v.completed ? '✅ Done' : '⏳ Pending' %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+
+<div id="addPetModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;">
+  <div style="background:white;max-width:500px;margin:80px auto;padding:28px;border-radius:12px;">
+    <h2 style="margin-bottom:16px;">Add Pet</h2>
+    <form method="POST" action="/pet-sitter/client/<%= client.id %>/add-pet">
+      <div class="form-group"><label>Pet Name</label><input name="name" required></div>
+      <div class="form-group"><label>Species</label><input name="species" placeholder="Dog, Cat, etc."></div>
+      <div class="form-group"><label>Breed</label><input name="breed"></div>
+      <div class="form-group"><label>Feeding Instructions</label><textarea name="feeding_instructions"></textarea></div>
+      <div class="form-group"><label>Medication</label><textarea name="medication"></textarea></div>
+      <div class="form-group"><label>Vet Phone</label><input name="vet_phone" type="tel"></div>
+      <button class="btn btn-primary" type="submit">Add</button>
+      <button class="btn" style="background:#eee;" type="button" onclick="document.getElementById('addPetModal').style.display='none'">Cancel</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/footer') %>

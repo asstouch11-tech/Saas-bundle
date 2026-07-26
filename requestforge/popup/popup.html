@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RequestForge</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+        <h1>RequestForge</h1>
+      </div>
+      <div class="header-actions">
+        <button id="clearBtn" class="icon-btn" title="Clear requests" aria-label="Clear">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="requests">Requests</button>
+      <button class="tab-btn" data-tab="detail" id="detailTabBtn" disabled>Detail</button>
+      <button class="tab-btn" data-tab="export" id="exportTabBtn" disabled>Export</button>
+    </div>
+
+    <div id="requestsView" class="view active">
+      <div class="toolbar">
+        <div class="filter-row">
+          <input type="text" id="searchInput" class="search-input" placeholder="Filter by URL or method...">
+          <select id="typeFilter" class="filter-select">
+            <option value="">All types</option>
+            <option value="xhr">XHR</option>
+            <option value="fetch">Fetch</option>
+            <option value="script">Script</option>
+            <option value="stylesheet">Stylesheet</option>
+            <option value="image">Image</option>
+            <option value="font">Font</option>
+            <option value="document">Document</option>
+          </select>
+        </div>
+        <div class="tab-selector" id="tabSelector">
+          <span class="tab-badge" id="currentTabLabel">Current tab</span>
+        </div>
+      </div>
+
+      <div id="requestList" class="request-list">
+        <div class="empty-state">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+          <p>No requests captured yet</p>
+          <span class="empty-hint">Browse any page to see network requests</span>
+        </div>
+      </div>
+
+      <div class="footer-bar">
+        <span id="requestCount">0 requests</span>
+      </div>
+    </div>
+
+    <div id="detailView" class="view">
+      <div id="detailContent">
+        <div class="empty-state">
+          <p>Select a request to view details</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="exportView" class="view">
+      <div id="exportContent">
+        <div class="empty-state">
+          <p>Select a request to export</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

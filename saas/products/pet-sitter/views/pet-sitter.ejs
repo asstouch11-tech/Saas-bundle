@@ -1,0 +1,92 @@
+<%- include('partials/header', { title }) %>
+<div class="page-header">
+  <h1>🐾 Pet Sitter Pro</h1>
+  <button class="btn btn-primary" onclick="document.getElementById('addClientModal').style.display='block'">+ Add Client</button>
+</div>
+<p style="color:#666;margin-bottom:20px;">Client info, door codes, feeding times, vet info, walk routes — plus scheduling.</p>
+
+<!-- Today's Visits -->
+<div class="card">
+  <h2 style="margin-bottom:12px;">Today's Visits (<%= new Date().toLocaleDateString() %>)</h2>
+  <% if (todayVisits.length === 0) { %>
+    <p style="color:#999;">No visits scheduled for today.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Time</th><th>Client</th><th>Address</th><th>Duration</th><th>Status</th></tr></thead>
+      <tbody>
+        <% todayVisits.forEach(v => { %>
+          <tr>
+            <td><%= v.time_slot || 'Anytime' %></td>
+            <td><a href="/pet-sitter/client/<%= v.client_id %>"><%= v.client_name %></a></td>
+            <td><%= v.address || '-' %></td>
+            <td><%= v.duration ? v.duration + ' min' : '-' %></td>
+            <td>
+              <% if (v.completed) { %>
+                <span class="badge badge-contacted">Done</span>
+              <% } else { %>
+                <form method="POST" action="/pet-sitter/complete-visit/<%= v.id %>" style="display:inline">
+                  <button class="btn btn-success btn-sm">Complete</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<!-- Schedule Visit -->
+<div class="card" style="margin-top:20px;">
+  <h2 style="margin-bottom:12px;">Schedule a Visit</h2>
+  <form method="POST" action="/pet-sitter/add-visit" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+    <div class="form-group"><label>Client</label>
+      <select name="client_id" required>
+        <% clients.forEach(c => { %><option value="<%= c.id %>"><%= c.name %></option><% }) %>
+      </select>
+    </div>
+    <div class="form-group"><label>Date</label><input name="date" type="date" value="<%= today %>" required></div>
+    <div class="form-group"><label>Time</label><input name="time_slot" type="time"></div>
+    <div class="form-group"><label>Duration (min)</label><input name="duration" type="number" placeholder="30"></div>
+    <div class="form-group" style="grid-column:span 2;"><label>Notes</label><textarea name="notes" placeholder="Special instructions..."></textarea></div>
+    <button class="btn btn-success" type="submit" style="grid-column:span 2;">Schedule</button>
+  </form>
+</div>
+
+<!-- All Clients -->
+<div class="card" style="margin-top:20px;">
+  <h2 style="margin-bottom:12px;">All Clients</h2>
+  <% if (clients.length === 0) { %>
+    <p style="color:#999;">No clients yet.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Name</th><th>Phone</th><th>Address</th><th>Pets</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% clients.forEach(c => { %>
+          <tr>
+            <td><strong><%= c.name %></strong></td>
+            <td><%= c.phone || '-' %></td>
+            <td><%= c.address || '-' %></td>
+            <td><%= c.pet_count %></td>
+            <td><a href="/pet-sitter/client/<%= c.id %>" class="btn btn-primary btn-sm">View</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div id="addClientModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;">
+  <div style="background:white;max-width:500px;margin:80px auto;padding:28px;border-radius:12px;">
+    <h2 style="margin-bottom:16px;">Add Client</h2>
+    <form method="POST" action="/pet-sitter/add-client">
+      <div class="form-group"><label>Client Name</label><input name="name" required></div>
+      <div class="form-group"><label>Phone</label><input name="phone" type="tel"></div>
+      <div class="form-group"><label>Address</label><textarea name="address" placeholder="Door codes, access instructions..."></textarea></div>
+      <div class="form-group"><label>Notes</label><textarea name="notes" placeholder="General notes about the client"></textarea></div>
+      <button class="btn btn-primary" type="submit">Add</button>
+      <button class="btn" style="background:#eee;" type="button" onclick="document.getElementById('addClientModal').style.display='none'">Cancel</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/footer') %>

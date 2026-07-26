@@ -1,0 +1,103 @@
+<%- include('partials/header', { title }) %>
+<div class="page-header">
+  <h1>📧 Sponsor Tracker</h1>
+  <button class="btn btn-primary" onclick="document.getElementById('addModal').style.display='block'">+ Add Sponsor</button>
+</div>
+<p style="color:#666;margin-bottom:20px;">Track sponsor outreach. Company name, last contact, status, follow-up date. That's it.</p>
+
+<% if (sponsors.length === 0) { %>
+  <div class="card" style="text-align:center;padding:40px;">
+    <p style="color:#999;font-size:1.1rem;">No sponsors yet. Add your first one!</p>
+  </div>
+<% } else { %>
+  <table>
+    <thead>
+      <tr>
+        <th>Company</th>
+        <th>Contact</th>
+        <th>Status</th>
+        <th>Last Contact</th>
+        <th>Follow Up</th>
+        <th>Notes</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% sponsors.forEach(s => { %>
+        <tr>
+          <td><strong><%= s.company_name %></strong></td>
+          <td><%= s.contact_email || '-' %></td>
+          <td><span class="badge badge-<%= s.status %>"><%= s.status %></span></td>
+          <td><%= s.last_contact ? new Date(s.last_contact).toLocaleDateString() : '-' %></td>
+          <td><%= s.follow_up_date ? new Date(s.follow_up_date).toLocaleDateString() : '-' %></td>
+          <td><%= s.notes ? s.notes.slice(0, 40) : '-' %></td>
+          <td>
+            <button class="btn btn-primary btn-sm" onclick="editSponsor(<%= s.id %>, '<%= s.company_name.replace(/'/g, "\\'") %>', '<%= s.contact_email || '' %>', '<%= s.status %>', '<%= s.follow_up_date || '' %>', '<%= (s.notes || '').replace(/'/g, "\\'") %>')">Edit</button>
+            <form method="POST" action="/sponsor-tracker/delete/<%= s.id %>" style="display:inline">
+              <button class="btn btn-danger btn-sm" onclick="return confirm('Delete?')">Del</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+
+<!-- Add Modal -->
+<div id="addModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;">
+  <div style="background:white;max-width:500px;margin:80px auto;padding:28px;border-radius:12px;">
+    <h2 style="margin-bottom:16px;">Add Sponsor</h2>
+    <form method="POST" action="/sponsor-tracker/add">
+      <div class="form-group"><label>Company Name</label><input name="company_name" required></div>
+      <div class="form-group"><label>Contact Email</label><input name="contact_email" type="email"></div>
+      <div class="form-group"><label>Status</label>
+        <select name="status">
+          <option value="pending">Pending</option>
+          <option value="contacted">Contacted</option>
+          <option value="replied">Replied</option>
+          <option value="ghosted">Ghosted</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Follow-Up Date</label><input name="follow_up_date" type="date"></div>
+      <div class="form-group"><label>Notes</label><textarea name="notes"></textarea></div>
+      <button class="btn btn-primary" type="submit">Add</button>
+      <button class="btn" style="background:#eee;" type="button" onclick="document.getElementById('addModal').style.display='none'">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;">
+  <div style="background:white;max-width:500px;margin:80px auto;padding:28px;border-radius:12px;">
+    <h2 style="margin-bottom:16px;">Edit Sponsor</h2>
+    <form method="POST" action="" id="editForm">
+      <div class="form-group"><label>Company Name</label><input name="company_name" id="edit_company" required></div>
+      <div class="form-group"><label>Contact Email</label><input name="contact_email" type="email" id="edit_email"></div>
+      <div class="form-group"><label>Status</label>
+        <select name="status" id="edit_status">
+          <option value="pending">Pending</option>
+          <option value="contacted">Contacted</option>
+          <option value="replied">Replied</option>
+          <option value="ghosted">Ghosted</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Follow-Up Date</label><input name="follow_up_date" type="date" id="edit_date"></div>
+      <div class="form-group"><label>Notes</label><textarea name="notes" id="edit_notes"></textarea></div>
+      <button class="btn btn-primary" type="submit">Save</button>
+      <button class="btn" style="background:#eee;" type="button" onclick="document.getElementById('editModal').style.display='none'">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function editSponsor(id, company, email, status, date, notes) {
+  document.getElementById('editForm').action = '/sponsor-tracker/update/' + id;
+  document.getElementById('edit_company').value = company;
+  document.getElementById('edit_email').value = email;
+  document.getElementById('edit_status').value = status;
+  document.getElementById('edit_date').value = date;
+  document.getElementById('edit_notes').value = notes;
+  document.getElementById('editModal').style.display = 'block';
+}
+</script>
+<%- include('partials/footer') %>

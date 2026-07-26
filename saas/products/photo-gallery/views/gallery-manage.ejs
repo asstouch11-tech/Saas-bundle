@@ -1,0 +1,44 @@
+<%- include('partials/header', { title }) %>
+<div class="page-header">
+  <h1>📸 <%= gallery.title %></h1>
+  <span>
+    <button class="btn btn-primary btn-sm" onclick="document.getElementById('uploadModal').style.display='block'">+ Upload Photos</button>
+    <a href="/photo-gallery/client/<%= gallery.share_code %>" class="btn btn-success btn-sm">Client View</a>
+  </span>
+</div>
+
+<div class="share-box">
+  <strong>Send this link to your client:</strong>
+  <code><%= req.protocol %>://<%= req.get('host') %>/photo-gallery/client/<%= gallery.share_code %></code>
+</div>
+
+<% if (photos.length === 0) { %>
+  <div class="card" style="text-align:center;padding:30px;"><p style="color:#999;">No photos yet. Upload some!</p></div>
+<% } else { %>
+  <p><strong><%= photos.length %></strong> photos</p>
+  <div class="gallery-grid">
+    <% photos.forEach(p => { %>
+      <div class="gallery-item">
+        <img src="/uploads/galleries/<%= p.filename %>" alt="<%= p.original_name %>">
+        <div class="filename">
+          <%= p.original_name %>
+          <form method="POST" action="/photo-gallery/gallery/<%= gallery.share_code %>/delete-photo/<%= p.id %>" style="display:inline">
+            <button class="btn btn-danger btn-sm" style="padding:2px 8px;font-size:0.7rem;" onclick="return confirm('Delete?')">x</button>
+          </form>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<div id="uploadModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;">
+  <div style="background:white;max-width:500px;margin:80px auto;padding:28px;border-radius:12px;">
+    <h2 style="margin-bottom:16px;">Upload Photos</h2>
+    <form method="POST" action="/photo-gallery/gallery/<%= gallery.share_code %>/upload" enctype="multipart/form-data">
+      <div class="form-group"><label>Select Photos (up to 50)</label><input name="photos" type="file" multiple accept="image/*" required></div>
+      <button class="btn btn-primary" type="submit">Upload</button>
+      <button class="btn" style="background:#eee;" type="button" onclick="document.getElementById('uploadModal').style.display='none'">Cancel</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/footer') %>

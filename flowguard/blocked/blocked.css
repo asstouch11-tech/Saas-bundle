@@ -1,0 +1,85 @@
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+  background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+  color: #e0e0ee;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container {
+  text-align: center;
+  padding: 40px;
+  max-width: 480px;
+}
+
+.icon {
+  color: #f0b040;
+  margin-bottom: 24px;
+}
+
+h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #e0e0ee;
+}
+
+.domain {
+  font-size: 18px;
+  font-weight: 500;
+  color: #f0b040;
+  background: rgba(240, 176, 64, 0.1);
+  padding: 8px 20px;
+  border-radius: 8px;
+  display: inline-block;
+  margin-bottom: 16px;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+}
+
+.message {
+  font-size: 14px;
+  color: #8888aa;
+  margin-bottom: 32px;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 10px 22px;
+  border: 1px solid #2a2a44;
+  border-radius: 8px;
+  background: #1a1a2e;
+  color: #e0e0ee;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn:hover {
+  border-color: #60d0e8;
+  color: #60d0e8;
+  background: #1a1a2e;
+}
+
+.btn-primary {
+  background: #3aa0c0;
+  border-color: #3aa0c0;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #60d0e8;
+  border-color: #60d0e8;
+  color: white;
+}

@@ -1,0 +1,7 @@
+node_modules/
+data.db
+*.log
+uploads/galleries/*
+!uploads/galleries/.gitkeep
+.DS_Store
+Thumbs.db

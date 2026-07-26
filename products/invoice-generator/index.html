@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice Generator Pro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; color: #333; }
+.container { max-width: 1200px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+h1 { text-align: center; padding: 20px 0 10px; font-size: 1.8rem; color: #1a1a2e; grid-column: 1 / -1; }
+.subtitle { text-align: center; color: #666; margin-bottom: 20px; grid-column: 1 / -1; }
+
+.form-section { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.form-section h2 { font-size: 1.1rem; margin-bottom: 16px; color: #e63946; padding-bottom: 8px; border-bottom: 2px solid #fee; }
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-weight: 600; font-size: 0.85rem; color: #555; margin-bottom: 3px; }
+.form-group input, .form-group textarea { width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem; }
+.form-group textarea { min-height: 60px; resize: vertical; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.three-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
+.btn-generate { width: 100%; padding: 14px; background: #e63946; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; margin-top: 16px; font-weight: 600; }
+.btn-generate:hover { background: #c1121f; }
+.btn-download { width: 100%; padding: 14px; background: #2ec4b6; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; margin-top: 8px; font-weight: 600; }
+.btn-download:hover { background: #25a99d; }
+.btn-add { background: #fee; border: 1px dashed #e63946; color: #e63946; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; margin-top: 4px; }
+.btn-add:hover { background: #fdd; }
+.line-item { background: #fff8f8; padding: 10px; border-radius: 6px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+.line-item .info { flex: 1; }
+.line-item .info small { display: block; color: #999; font-size: 0.75rem; }
+.line-item .remove { background: #e63946; color: white; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; cursor: pointer; }
+
+.preview-section { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; position: sticky; top: 20px; height: fit-content; }
+.preview-header { background: #1a1a2e; color: white; padding: 16px 24px; }
+.preview-header h3 { font-size: 1rem; }
+#invoicePreview { padding: 32px; font-size: 11px; line-height: 1.5; }
+.ip-header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.ip-invoice-title { font-size: 24px; font-weight: 700; color: #e63946; }
+.ip-invoice-no { font-size: 12px; color: #666; text-align: right; }
+.ip-addresses { display: flex; justify-content: space-between; margin-bottom: 16px; }
+.ip-addr-box { font-size: 10px; color: #444; }
+.ip-addr-box strong { font-size: 11px; color: #1a1a2e; }
+.ip-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+.ip-table th { background: #e63946; color: white; padding: 6px 8px; text-align: left; font-size: 9px; text-transform: uppercase; }
+.ip-table td { padding: 6px 8px; border-bottom: 1px solid #eee; font-size: 10px; }
+.ip-table tr:last-child td { border-bottom: none; }
+.ip-totals { text-align: right; font-size: 11px; }
+.ip-totals div { margin-bottom: 3px; }
+.ip-total { font-size: 14px; font-weight: 700; color: #e63946; }
+</style>
+</head>
+<body>
+<h1>🧾 Invoice Generator Pro</h1>
+<p class="subtitle">Create professional invoices in seconds. Download as PDF.</p>
+<div class="container">
+  <div class="form-section">
+    <h2>Invoice Details</h2>
+    <div class="row">
+      <div class="form-group"><label>Invoice #</label><input id="invoiceNo" value="INV-2024-001"></div>
+      <div class="form-group"><label>Date</label><input id="invoiceDate" type="date"></div>
+    </div>
+    <div class="row">
+      <div class="form-group"><label>Due Date</label><input id="dueDate" type="date"></div>
+      <div class="form-group"><label>Currency</label>
+        <select id="currency" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
+          <option value="$">$ (USD)</option>
+          <option value="€">€ (EUR)</option>
+          <option value="£">£ (GBP)</option>
+        </select>
+      </div>
+    </div>
+
+    <h2 style="margin-top:20px;">From (You)</h2>
+    <div class="form-group"><label>Your Name / Company</label><input id="fromName" value="Alex Johnson Design"></div>
+    <div class="form-group"><label>Your Email</label><input id="fromEmail" value="alex@alexdesign.com"></div>
+    <div class="form-group"><label>Your Address</label><textarea id="fromAddress">123 Main St, San Francisco, CA 94102</textarea></div>
+
+    <h2 style="margin-top:20px;">Bill To</h2>
+    <div class="form-group"><label>Client Name / Company</label><input id="toName" value="Acme Corp."></div>
+    <div class="form-group"><label>Client Email</label><input id="toEmail" value="billing@acme.com"></div>
+    <div class="form-group"><label>Client Address</label><textarea id="toAddress">456 Market St, San Francisco, CA 94105</textarea></div>
+
+    <h2 style="margin-top:20px;">Line Items</h2>
+    <div id="lineItems"></div>
+    <button class="btn-add" onclick="addLineItem()">+ Add Line Item</button>
+
+    <div class="form-group" style="margin-top:16px;">
+      <label>Tax Rate (%)</label>
+      <input id="taxRate" type="number" value="0" step="0.5">
+    </div>
+    <div class="form-group">
+      <label>Discount ($)</label>
+      <input id="discount" type="number" value="0" step="5">
+    </div>
+    <div class="form-group">
+      <label>Notes</label>
+      <textarea id="notes" placeholder="Payment instructions, thank you notes...">Thank you for your business! Payment due within 30 days.</textarea>
+    </div>
+
+    <button class="btn-generate" onclick="generateInvoice()">🔄 Preview</button>
+    <button class="btn-download" onclick="downloadPDF()">⬇ Download PDF Invoice</button>
+  </div>
+
+  <div class="preview-section">
+    <div class="preview-header"><h3>Invoice Preview</h3></div>
+    <div id="invoicePreview"></div>
+  </div>
+</div>
+
+<script>
+const items = [
+  { desc: 'Website Design — Homepage', qty: 1, rate: 2500 },
+  { desc: 'Website Design — Inner Pages (5)', qty: 5, rate: 400 },
+  { desc: 'Logo Design', qty: 1, rate: 800 }
+];
+
+document.getElementById('invoiceDate').valueAsDate = new Date();
+const due = new Date(); due.setDate(due.getDate() + 30);
+document.getElementById('dueDate').valueAsDate = due;
+
+function renderItems() {
+  const el = document.getElementById('lineItems');
+  el.innerHTML = items.map((item, i) => `
+    <div class="line-item">
+      <div class="info">
+        <strong>${item.desc}</strong>
+        <small>Qty: ${item.qty} × ${document.getElementById('currency').value}${item.rate.toFixed(2)} = ${document.getElementById('currency').value}${(item.qty * item.rate).toFixed(2)}</small>
+      </div>
+      <button class="remove" onclick="removeItem(${i})">x</button>
+    </div>
+  `).join('');
+}
+
+function addLineItem() {
+  const desc = prompt('Item description:');
+  if (!desc) return;
+  const qty = parseFloat(prompt('Quantity:', '1')) || 1;
+  const rate = parseFloat(prompt('Rate per unit:', '100')) || 0;
+  items.push({ desc, qty, rate });
+  renderItems();
+  generateInvoice();
+}
+
+function removeItem(index) {
+  items.splice(index, 1);
+  renderItems();
+  generateInvoice();
+}
+
+renderItems();
+
+function generateInvoice() {
+  const curr = document.getElementById('currency').value;
+  const pre = document.getElementById('invoicePreview');
+
+  const subtotal = items.reduce((sum, i) => sum + i.qty * i.rate, 0);
+  const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+  const discount = parseFloat(document.getElementById('discount').value) || 0;
+  const tax = subtotal * (taxRate / 100);
+  const total = subtotal + tax - discount;
+
+  let html = `<div class="ip-header">
+    <div><div class="ip-invoice-title">INVOICE</div></div>
+    <div class="ip-invoice-no">
+      <div><strong>${document.getElementById('invoiceNo').value}</strong></div>
+      <div>Date: ${document.getElementById('invoiceDate').value}</div>
+      <div>Due: ${document.getElementById('dueDate').value}</div>
+    </div>
+  </div>`;
+
+  html += `<div class="ip-addresses">
+    <div class="ip-addr-box">
+      <strong>From</strong><br>
+      ${document.getElementById('fromName').value}<br>
+      ${document.getElementById('fromEmail').value}<br>
+      ${document.getElementById('fromAddress').value.replace(/\n/g, '<br>')}
+    </div>
+    <div class="ip-addr-box" style="text-align:right;">
+      <strong>Bill To</strong><br>
+      ${document.getElementById('toName').value}<br>
+      ${document.getElementById('toEmail').value}<br>
+      ${document.getElementById('toAddress').value.replace(/\n/g, '<br>')}
+    </div>
+  </div>`;
+
+  html += `<table class="ip-table"><thead><tr><th>Description</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Amount</th></tr></thead><tbody>`;
+  items.forEach(i => {
+    html += `<tr><td>${i.desc}</td><td style="text-align:center;">${i.qty}</td><td style="text-align:right;">${curr}${i.rate.toFixed(2)}</td><td style="text-align:right;">${curr}${(i.qty * i.rate).toFixed(2)}</td></tr>`;
+  });
+  html += `</tbody></table>`;
+
+  html += `<div class="ip-totals">
+    <div>Subtotal: ${curr}${subtotal.toFixed(2)}</div>`;
+  if (tax > 0) html += `<div>Tax (${taxRate}%): ${curr}${tax.toFixed(2)}</div>`;
+  if (discount > 0) html += `<div>Discount: -${curr}${discount.toFixed(2)}</div>`;
+  html += `<div class="ip-total">Total Due: ${curr}${total.toFixed(2)}</div>`;
+
+  const notes = document.getElementById('notes').value;
+  if (notes) html += `<div style="margin-top:12px;font-size:9px;color:#666;border-top:1px solid #eee;padding-top:6px;">${notes}</div>`;
+
+  pre.innerHTML = html;
+}
+
+function downloadPDF() {
+  generateInvoice();
+  const curr = document.getElementById('currency').value;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+  const m = 50, w = 495.28;
+  let y = m;
+
+  function section(color) { doc.setDrawColor(color); doc.setLineWidth(1); doc.line(m, y, m + w, y); }
+
+  // Header
+  doc.setFontSize(28); doc.setTextColor('#e63946'); doc.setFont('Helvetica', 'bold');
+  doc.text('INVOICE', m, y); y += 20;
+  doc.setFontSize(10); doc.setTextColor(80,80,80); doc.setFont('Helvetica', 'normal');
+  doc.text(`#${document.getElementById('invoiceNo').value}`, m + w - 80, y - 18, { align: 'right' });
+  doc.text(`Date: ${document.getElementById('invoiceDate').value}`, m + w - 80, y - 6, { align: 'right' });
+  doc.text(`Due: ${document.getElementById('dueDate').value}`, m + w - 80, y + 6, { align: 'right' });
+  y += 20;
+
+  // Addresses
+  doc.setFontSize(10); doc.setTextColor(30,30,30); doc.setFont('Helvetica', 'bold');
+  doc.text('From:', m, y); doc.setFont('Helvetica', 'normal');
+  doc.setFontSize(9); doc.setTextColor(60,60,60);
+  doc.text(`${document.getElementById('fromName').value}`, m, y + 14);
+  doc.text(`${document.getElementById('fromEmail').value}`, m, y + 26);
+  const fromAddr = document.getElementById('fromAddress').value.split('\n');
+  fromAddr.forEach((line, i) => doc.text(line, m, y + 38 + i * 11));
+
+  doc.setFontSize(10); doc.setTextColor(30,30,30); doc.setFont('Helvetica', 'bold');
+  doc.text('Bill To:', m + w / 2, y); doc.setFont('Helvetica', 'normal');
+  doc.setFontSize(9); doc.setTextColor(60,60,60);
+  doc.text(`${document.getElementById('toName').value}`, m + w / 2, y + 14);
+  doc.text(`${document.getElementById('toEmail').value}`, m + w / 2, y + 26);
+  const toAddr = document.getElementById('toAddress').value.split('\n');
+  toAddr.forEach((line, i) => doc.text(line, m + w / 2, y + 38 + i * 11));
+
+  y += 38 + Math.max(fromAddr.length, toAddr.length) * 11 + 16;
+
+  // Table header
+  const colX = [m, m + 200, m + 280, m + 360, m + w];
+  const colW = [200, 80, 80, w - 360];
+  const colAlign = ['left', 'center', 'right', 'right'];
+
+  doc.setFillColor('#e63946'); doc.rect(m, y - 4, w, 20, 'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(9); doc.setFont('Helvetica', 'bold');
+  ['Description', 'Qty', 'Rate', 'Amount'].forEach((t, i) => {
+    doc.text(t, colX[i] + (colAlign[i] === 'right' ? colW[i] : 6), y + 9, { align: colAlign[i] === 'right' ? 'right' : 'left' });
+  });
+  y += 22;
+
+  // Items
+  doc.setFont('Helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(60,60,60);
+  let subtotal = 0;
+  items.forEach((item, idx) => {
+    const amt = item.qty * item.rate;
+    subtotal += amt;
+    if (y > 700) { doc.addPage(); y = m; }
+    const fill = idx % 2 === 0 ? '#f8f8f8' : '#ffffff';
+    doc.setFillColor(fill === '#f8f8f8' ? 248 : 255, fill === '#f8f8f8' ? 248 : 255, fill === '#f8f8f8' ? 248 : 255);
+    doc.rect(m, y - 4, w, 20, 'F');
+    doc.text(item.desc, colX[0] + 6, y + 9);
+    doc.text(String(item.qty), colX[1] + colW[1] / 2, y + 9, { align: 'center' });
+    doc.text(`${curr}${item.rate.toFixed(2)}`, colX[2] + colW[2] - 6, y + 9, { align: 'right' });
+    doc.text(`${curr}${amt.toFixed(2)}`, colX[3] + colW[3] - 6, y + 9, { align: 'right' });
+    y += 22;
+  });
+
+  // Totals
+  y += 8;
+  const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+  const discount = parseFloat(document.getElementById('discount').value) || 0;
+  const tax = subtotal * (taxRate / 100);
+  const total = subtotal + tax - discount;
+
+  doc.setFontSize(10); doc.setTextColor(60,60,60); doc.setFont('Helvetica', 'normal');
+  doc.text(`Subtotal: ${curr}${subtotal.toFixed(2)}`, m + w, y, { align: 'right' }); y += 14;
+  if (tax > 0) { doc.text(`Tax (${taxRate}%): ${curr}${tax.toFixed(2)}`, m + w, y, { align: 'right' }); y += 14; }
+  if (discount > 0) { doc.text(`Discount: -${curr}${discount.toFixed(2)}`, m + w, y, { align: 'right' }); y += 14; }
+  section('#e63946'); y += 6;
+  doc.setFontSize(16); doc.setTextColor('#e63946'); doc.setFont('Helvetica', 'bold');
+  doc.text(`Total Due: ${curr}${total.toFixed(2)}`, m + w, y, { align: 'right' });
+
+  // Notes
+  const notes = document.getElementById('notes').value;
+  if (notes) {
+    y += 24;
+    doc.setFontSize(8); doc.setTextColor(120,120,120); doc.setFont('Helvetica', 'normal');
+    const noteLines = doc.splitTextToSize(notes, w);
+    noteLines.forEach(line => { doc.text(line, m, y); y += 10; });
+  }
+
+  doc.save(`Invoice_${document.getElementById('invoiceNo').value}.pdf`);
+}
+
+generateInvoice();
+</script>
+</body>
+</html>

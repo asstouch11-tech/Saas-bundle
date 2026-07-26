@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Return Reminder</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <h1>Return Reminder</h1>
+      </div>
+      <button id="addBtn" class="icon-btn" title="Add purchase" aria-label="Add purchase">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="summary-bar">
+      <div class="summary-item">
+        <span class="summary-value" id="totalCount">0</span>
+        <span class="summary-label">Tracked</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-value warning" id="urgentCount">0</span>
+        <span class="summary-label">Urgent</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-value expired" id="expiredCount">0</span>
+        <span class="summary-label">Expired</span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search purchases...">
+      <select id="filterSelect" class="filter-select">
+        <option value="all">All</option>
+        <option value="urgent">Urgent (≤2 days)</option>
+        <option value="active">Active</option>
+        <option value="expired">Expired</option>
+      </select>
+    </div>
+
+    <div id="purchaseList" class="purchase-list">
+      <div class="empty-state">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <p>No purchases tracked</p>
+        <span class="empty-hint">Click + to add a purchase with its return deadline</span>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span id="purchaseCount">0 purchases</span>
+    </div>
+  </div>
+
+  <div id="addPanel" class="panel hidden">
+    <div class="panel-header">
+      <button id="cancelAddBtn" class="icon-btn" aria-label="Cancel">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <h2>New Purchase</h2>
+    </div>
+    <div class="panel-body">
+      <div class="field">
+        <label>Product *</label>
+        <input type="text" id="productInput" placeholder="e.g. Wireless Headphones" class="input">
+      </div>
+      <div class="field">
+        <label>Store</label>
+        <input type="text" id="storeInput" placeholder="e.g. Amazon" class="input">
+      </div>
+      <div class="field-row">
+        <div class="field flex-1">
+          <label>Price</label>
+          <input type="text" id="priceInput" placeholder="$49.99" class="input">
+        </div>
+        <div class="field flex-1">
+          <label>Category</label>
+          <select id="categorySelect" class="input">
+            <option>Electronics</option>
+            <option>Clothing</option>
+            <option>Home & Kitchen</option>
+            <option>Books</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Return Deadline *</label>
+        <input type="date" id="deadlineInput" class="input">
+      </div>
+      <div class="field">
+        <label>Notes</label>
+        <textarea id="notesInput" rows="2" placeholder="Order #, tracking info, etc." class="input"></textarea>
+      </div>
+      <button id="savePurchaseBtn" class="btn btn-primary">Save Purchase</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

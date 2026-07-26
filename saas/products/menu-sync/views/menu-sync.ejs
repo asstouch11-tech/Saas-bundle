@@ -1,0 +1,110 @@
+<%- include('partials/header', { title }) %>
+<div class="page-header">
+  <h1>📋 Menu Sync</h1>
+  <button class="btn btn-primary" onclick="document.getElementById('addItemModal').style.display='block'">+ Add Menu Item</button>
+</div>
+<p style="color:#666;margin-bottom:20px;">Manage menu changes once. Sync to Uber Eats, DoorDash, Grubhub, and your website.</p>
+
+<% if (items.length === 0) { %>
+  <div class="card" style="text-align:center;padding:40px;">
+    <p style="color:#999;font-size:1.1rem;">No menu items yet. Add your first item.</p>
+  </div>
+<% } else { %>
+  <table>
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Available</th>
+        <th>Platforms</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% items.forEach(item => { %>
+        <tr>
+          <td>
+            <strong><%= item.name %></strong>
+            <% if (item.description) { %><br><small style="color:#999;"><%= item.description.slice(0, 60) %></small><% } %>
+          </td>
+          <td><%= item.category || '-' %></td>
+          <td><strong>$<%= item.price.toFixed(2) %></strong></td>
+          <td><%= item.available ? '✅' : '❌' %></td>
+          <td><%= item.synced_count %>/<%= item.total_platforms %> synced</td>
+          <td>
+            <button class="btn btn-primary btn-sm" onclick="editItem(<%= item.id %>, '<%= item.name.replace(/'/g, "\\'") %>', '<%= (item.description || '').replace(/'/g, "\\'") %>', <%= item.price %>, '<%= item.category || '' %>', <%= item.available %>)">Edit</button>
+            <form method="POST" action="/menu-sync/delete-item/<%= item.id %>" style="display:inline">
+              <button class="btn btn-danger btn-sm" onclick="return confirm('Delete?')">Del</button>
+            </form>
+            <form method="POST" action="/menu-sync/sync-all/<%= item.id %>" style="display:inline">
+              <button class="btn btn-success btn-sm">Sync All</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <!-- Per-item platform sync status -->
+  <h2 style="margin-top:24px;">Sync Status</h2>
+  <table>
+    <thead><tr><th>Item</th><% platforms.forEach(p => { %><th><%= p %></th><% }) %></tr></thead>
+    <tbody>
+      <% items.forEach(item => { %>
+        <tr>
+          <td><%= item.name %></td>
+          <% platforms.forEach(p => { %>
+            <td>
+              <form method="POST" action="/menu-sync/sync-to-platform/<%= item.id %>/<%= encodeURIComponent(p) %>" style="display:inline">
+                <button class="btn btn-sm" style="background:#eee;" onclick="this.form.submit()">Sync</button>
+              </form>
+            </td>
+          <% }) %>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+
+<div id="addItemModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;">
+  <div style="background:white;max-width:500px;margin:80px auto;padding:28px;border-radius:12px;">
+    <h2 style="margin-bottom:16px;">Add Menu Item</h2>
+    <form method="POST" action="/menu-sync/add-item">
+      <div class="form-group"><label>Name</label><input name="name" required></div>
+      <div class="form-group"><label>Description</label><textarea name="description"></textarea></div>
+      <div class="form-group"><label>Price ($)</label><input name="price" type="number" step="0.01" required></div>
+      <div class="form-group"><label>Category</label><input name="category" placeholder="e.g. Appetizers, Mains, Drinks"></div>
+      <button class="btn btn-primary" type="submit">Add</button>
+      <button class="btn" style="background:#eee;" type="button" onclick="document.getElementById('addItemModal').style.display='none'">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<div id="editItemModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;">
+  <div style="background:white;max-width:500px;margin:80px auto;padding:28px;border-radius:12px;">
+    <h2 style="margin-bottom:16px;">Edit Menu Item</h2>
+    <form method="POST" action="" id="editForm">
+      <div class="form-group"><label>Name</label><input name="name" id="edit_name" required></div>
+      <div class="form-group"><label>Description</label><textarea name="description" id="edit_desc"></textarea></div>
+      <div class="form-group"><label>Price ($)</label><input name="price" type="number" step="0.01" id="edit_price" required></div>
+      <div class="form-group"><label>Category</label><input name="category" id="edit_category"></div>
+      <div class="form-group"><label><input name="available" type="checkbox" value="1" id="edit_available"> Available</label></div>
+      <button class="btn btn-primary" type="submit">Save</button>
+      <button class="btn" style="background:#eee;" type="button" onclick="document.getElementById('editItemModal').style.display='none'">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function editItem(id, name, desc, price, category, available) {
+  document.getElementById('editForm').action = '/menu-sync/update-item/' + id;
+  document.getElementById('edit_name').value = name;
+  document.getElementById('edit_desc').value = desc;
+  document.getElementById('edit_price').value = price;
+  document.getElementById('edit_category').value = category;
+  document.getElementById('edit_available').checked = available == 1;
+  document.getElementById('editItemModal').style.display = 'block';
+}
+</script>
+<%- include('partials/footer') %>
