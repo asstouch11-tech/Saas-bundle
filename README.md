@@ -2,6 +2,7 @@
 
 **Live demo:** https://saas-bundle.onrender.com
 **Bundle sale:** [Document Pro Bundle — $29](https://gumroad.com) (Resume + Invoice + Contract)
+**Live demos:** [https://asstouch11-tech.github.io/Saas-bundle/](https://asstouch11-tech.github.io/Saas-bundle/)
 
 ---
 
@@ -79,7 +80,7 @@ npm start
 4. Post on relevant subreddits (posts ready in `/marketing/01_reddit_posts.md`)
 
 ### With the downloadable tools:
-1. ZIP the `products/` folder
+1. ZIP the `docs/` folder
 2. Upload to Gumroad.com
 3. Price at $29 (bundle) or $14 each
 4. Promote on Reddit and social media

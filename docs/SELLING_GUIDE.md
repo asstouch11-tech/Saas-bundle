@@ -35,7 +35,7 @@
 **For creatives:** "Your clients deserve professional contracts. Stop using handshake deals."
 
 ## How to Package for Sale
-1. ZIP the entire `products/` folder
+1. ZIP the entire `docs/` folder
 2. Rename to `Document_Pro_Bundle_v1.0.zip`
 3. Upload to Gumroad/CodeCanyon/Etsy
 4. Done
