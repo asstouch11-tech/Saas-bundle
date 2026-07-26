@@ -46,6 +46,10 @@ app.use('/photo-gallery', photoGallery);
 app.use('/pet-sitter', petSitter);
 app.use('/menu-sync', menuSync);
 
+// Billing / Stripe
+const billingRouter = require('./routes/billing');
+app.use('/billing', billingRouter.router);
+
 // Serve uploads
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 

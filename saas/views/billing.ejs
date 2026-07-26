@@ -1,0 +1,62 @@
+<%- include('partials/header', { title }) %>
+<div class="hero">
+  <h1>Choose Your Plan</h1>
+  <p>Monthly subscriptions. Cancel anytime. No hidden fees.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;padding:20px 0 60px;">
+  <% plans.forEach(plan => { %>
+    <div class="card" style="text-align:center;padding:32px 24px;display:flex;flex-direction:column;">
+      <div style="font-size:2rem;margin-bottom:8px;">
+        <%= plan.id === 'sponsor' ? '📧' : plan.id === 'roommate' ? '💰' : plan.id === 'allergy' ? '⚠️' : plan.id === 'gallery' ? '📸' : plan.id === 'petsitter' ? '🐾' : '📋' %>
+      </div>
+      <h2 style="font-size:1.2rem;margin-bottom:4px;"><%= plan.name %></h2>
+      <p style="color:#666;font-size:0.85rem;margin-bottom:12px;"><%= plan.desc %></p>
+      <div style="font-size:2rem;font-weight:700;color:#4361ee;margin-bottom:16px;">
+        $<%= plan.monthly %><small style="font-size:0.9rem;color:#999;">/mo</small>
+      </div>
+      <div style="margin-top:auto;">
+        <a href="/<%= plan.slug %>" style="display:block;margin-bottom:8px;color:#4361ee;font-size:0.9rem;">Try Free →</a>
+        <button class="btn btn-primary" style="width:100%;" onclick="checkout('<%= plan.id %>')">Subscribe $<%= plan.monthly %>/mo</button>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+<% if (stripeKey) { %>
+  const stripe = Stripe('<%= stripeKey %>');
+<% } %>
+
+async function checkout(planId) {
+  const priceIds = {
+    sponsor: '<%= config && config.prices ? config.prices.sponsor : "" %>',
+    roommate: '<%= config && config.prices ? config.prices.roommate : "" %>',
+    allergy: '<%= config && config.prices ? config.prices.allergy : "" %>',
+    gallery: '<%= config && config.prices ? config.prices.gallery : "" %>',
+    petsitter: '<%= config && config.prices ? config.prices.petsitter : "" %>',
+    menu: '<%= config && config.prices ? config.prices.menu : "" %>'
+  };
+
+  const priceId = priceIds[planId];
+  if (!priceId) {
+    alert('Stripe not configured yet. Add your price IDs to the .env file.\n\n1. Go to Stripe Dashboard → Products\n2. Create a product for this plan\n3. Copy the price ID (starts with price_)\n4. Add it to .env as PRICE_' + planId.toUpperCase() + '_MONTHLY');
+    return;
+  }
+
+  try {
+    const res = await fetch('/billing/create-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ priceId, planId })
+    });
+    const data = await res.json();
+    if (data.url) window.location.href = data.url;
+    else alert('Error: ' + data.error);
+  } catch (err) {
+    alert('Error: ' + err.message);
+  }
+}
+</script>
+<%- include('partials/footer') %>

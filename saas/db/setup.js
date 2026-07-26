@@ -167,6 +167,18 @@ function initDb() {
     )
   `);
 
+  // Subscriptions (Stripe)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS subscriptions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      stripe_session_id TEXT UNIQUE,
+      customer_email TEXT,
+      plan_id TEXT,
+      status TEXT DEFAULT 'active',
+      created_at TEXT DEFAULT (datetime('now'))
+    )
+  `);
+
   db.close();
 }
 
