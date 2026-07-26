@@ -1,66 +1,50 @@
-# 🚀 SaaS Bundle — 6 Micro-SaaS Products + 3 Downloadable Tools
+# 6 SaaS Products + 3 Downloadable Tools + 8 Chrome Extensions
 
-**Live demo:** https://saas-bundle.onrender.com
-**Bundle sale:** [Document Pro Bundle — $29](https://gumroad.com) (Resume + Invoice + Contract)
-**Live demos:** [https://asstouch11-tech.github.io/Saas-bundle/](https://asstouch11-tech.github.io/Saas-bundle/)
+All built. All ready to sell. You just need to activate payments (5 min total).
 
 ---
 
-## 📦 What's Inside
+## 💰 Get Your First Dollar — 5 Minutes
 
-### 6 Free SaaS Tools (Web App — No Login Required)
+### Option A: Sell the downloadable tools (easiest, no code)
+1. Go to **gumroad.com** → Sign up (free, 1 min)
+2. Click **"Create Product"** → Upload ZIP of the `docs/` folder
+3. Set price: **$29** → Click **Publish**
+4. Share the link: `https://gumroad.com/l/your-product`
+5. Gumroad handles payments, tax, delivery. They pay you.
 
-| # | Product | What It Does | Link |
-|---|---------|-------------|------|
-| 1 | **Sponsor Tracker** | Track sponsor outreach for YouTube creators | [Try it](https://saas-bundle.onrender.com/sponsor-tracker) |
-| 2 | **Roommate Split** | Split expenses — no app install required | [Try it](https://saas-bundle.onrender.com/roommate-split) |
-| 3 | **Allergy Alert** | Shared allergy lists that notify on changes | [Try it](https://saas-bundle.onrender.com/allergy-list) |
-| 4 | **Gallery Drop** | Photo gallery delivery for photographers | [Try it](https://saas-bundle.onrender.com/photo-gallery) |
-| 5 | **Pet Sitter Pro** | Scheduling + client management for sitters | [Try it](https://saas-bundle.onrender.com/pet-sitter) |
-| 6 | **Menu Sync** | Manage restaurant menus across all platforms | [Try it](https://saas-bundle.onrender.com/menu-sync) |
+### Option B: Sell the SaaS subscriptions (recurring income)
+1. Go to **stripe.com** → Sign up (free, 2 min)
+2. Copy your secret key from the dashboard
+3. Run this command (auto-creates everything):
+   ```
+   node saas/setup-stripe.js sk_test_YOUR_KEY_HERE
+   ```
+4. Done. Your pricing page is live at `/billing`
 
-### 3 Downloadable PDF Tools (One-Time Purchase)
-
-| Product | What It Does | Price |
-|---------|-------------|-------|
-| **Resume Builder Pro** | Professional PDF resumes in seconds | $14 |
-| **Invoice Generator Pro** | Invoices with line items, tax, and discounts | $14 |
-| **Contract Generator Pro** | Freelance contracts with payment terms & IP | $14 |
-| **🎁 Full Bundle** | All 3 tools | **$29** |
-
-### 8 Chrome Extensions (Published on Chrome Web Store)
-
-| Extension | What It Does |
-|-----------|-------------|
-| **BulkTab** | Copy all tab URLs with formatting |
-| **ClipCapture** | Screenshot + clipboard history |
-| **FlowGuard** | Block distracting websites |
-| **RequestForge** | API request tester (Postman lite) |
-| **Return Reminder** | Track return windows |
-| **Tab Vitality** | Suspend inactive tabs, save memory |
-| **Text Transformer** | Case converter + text cleaner |
-| **WordWise** | Double-click dictionary |
+### Option C: Sell the Chrome extensions
+1. Go to **chrome.google.com/webstore/devconsole** → Pay $5 once
+2. Upload any extension folder → Click publish
 
 ---
 
-## 🎯 Where These Came From
+## What's Already Built (Zero Work for You)
 
-I read 200+ complaint threads on Reddit and found problems people deal with every week that have "zero good solutions." Each tool solves exactly ONE problem — nothing more, nothing less.
+**6 SaaS tools** — fully working web app with database:
+`/sponsor-tracker` `/roommate-split` `/allergy-list` `/photo-gallery` `/pet-sitter` `/menu-sync`
+
+**3 downloadable tools** — self-contained HTML files (open in browser):
+`docs/resume-builder/` `docs/invoice-generator/` `docs/contract-generator/`
+
+**8 Chrome extensions** — ready to publish:
+`bulktab/` `clipcapture/` `flowguard/` `requestforge/` `return-reminder/` `tab-vitality/` `text-transformer/` `wordwise/`
+
+**Marketing copy** — ready to copy-paste:
+Reddit posts, Gumroad listings, Chrome Store copy, Twitter thread, Product Hunt plan, SEO keywords (all in `/marketing/`)
 
 ---
 
-## 🔧 Tech Stack
-
-- **Backend:** Node.js + Express
-- **Database:** SQLite (zero config)
-- **Templates:** EJS
-- **PDF:** jsPDF (100% client-side)
-- **Extensions:** Manifest V3
-- **Deploy:** Ready for Render / Railway / Fly.io
-
----
-
-## 🚀 Quick Start (Self-Host)
+## Quick Start (to run locally)
 
 ```bash
 cd saas
@@ -71,45 +55,4 @@ npm start
 
 ---
 
-## 💰 How to Make Money
-
-### With the SaaS tools:
-1. Deploy on Render.com ($7/mo) — https://render.com
-2. Add Stripe billing (I can help with this)
-3. Charge $5-30/month per tool
-4. Post on relevant subreddits (posts ready in `/marketing/01_reddit_posts.md`)
-
-### With the downloadable tools:
-1. ZIP the `docs/` folder
-2. Upload to Gumroad.com
-3. Price at $29 (bundle) or $14 each
-4. Promote on Reddit and social media
-
-### With the Chrome extensions:
-1. Each folder is a ready-to-publish extension
-2. Create a developer account ($5 one-time)
-3. Submit to Chrome Web Store
-4. Add premium features for $2.99 one-time
-
----
-
-## 📋 Marketing Materials Included
-
-See the `/marketing/` folder for:
-- Ready-to-post Reddit threads for each product
-- Gumroad product descriptions
-- Chrome Web Store listings
-- Twitter/X launch thread
-- Product Hunt launch plan
-- Email outreach templates
-- SEO keywords
-
----
-
-## 📄 License
-
-MIT — use for anything. Sell the products, modify the code, build your business.
-
----
-
-⭐ **If this helps you, star the repo and share it with someone who needs it!**
+## License: MIT
