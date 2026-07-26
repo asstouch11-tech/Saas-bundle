@@ -1,6 +1,7 @@
 node_modules/
 data.db
 *.log
+*.zip
 uploads/galleries/*
 !uploads/galleries/.gitkeep
 .DS_Store
